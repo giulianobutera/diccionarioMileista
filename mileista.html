@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traductor Mileista</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: #f7f7f7;
+            color: #222;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #7b1fa2;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .lang-label {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .swap-btn {
+            background: #7b1fa2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            transition: 0.2s;
+        }
+
+        .swap-btn:hover {
+            background: #5e1681;
+        }
+
+        textarea {
+            width: 90%;
+            max-width: 700px;
+            height: 130px;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: vertical;
+        }
+
+        button.translate {
+            background: #7b1fa2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        button.translate:hover {
+            background: #5e1681;
+        }
+
+        .output {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            min-height: 100px;
+            font-size: 16px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔠 Traductor Mileista</h1>
+
+    <div class="controls">
+        <span class="lang-label" id="fromLang">Español</span>
+        <button class="swap-btn" onclick="intercambiarIdiomas()">🔁</button>
+        <span class="lang-label" id="toLang">Mileista</span>
+    </div>
+
+    <textarea id="input" placeholder="Escribí tu texto acá..."></textarea>
+    <button class="translate" onclick="traducir()">Traducir</button>
+    <div class="output" id="output"></div>
+
+    <script>
+        const mileistaMap = {
+            A: "digamos",
+            B: "o",
+            C: "sea",
+            D: "digamos o",
+            E: "o digamos",
+            F: "digamos sea",
+            G: "sea digamos",
+            H: "o sea",
+            I: "sea o",
+            J: "digamos digamos",
+            K: "o o",
+            L: "sea sea",
+            M: "digamos o o",
+            N: "digamos sea o",
+            Ñ: "sea o digamos",
+            O: "o digamos digamos",
+            P: "o sea o",
+            Q: "digamos o sea",
+            R: "sea digamos o",
+            S: "o o sea",
+            T: "digamos digamos o",
+            U: "o digamos sea",
+            V: "digamos sea sea",
+            W: "sea o o",
+            X: "o sea digamos",
+            Y: "digamos o digamos",
+            Z: "sea sea o"
+        };
+
+        const reverseMap = Object.fromEntries(
+            Object.entries(mileistaMap).map(([k, v]) => [v.toLowerCase(), k])
+        );
+
+        let traduciendoDesde = "Español";
+
+        function intercambiarIdiomas() {
+            // Intercambiar etiquetas
+            traduciendoDesde = traduciendoDesde === "Español" ? "Mileista" : "Español";
+            const from = document.getElementById("fromLang");
+            const to = document.getElementById("toLang");
+            const input = document.getElementById("input");
+            const output = document.getElementById("output");
+
+            const textoOutput = output.textContent.trim();
+            const textoInput = input.value.trim();
+
+            // Intercambiar nombres visuales
+            from.textContent = traduciendoDesde;
+            to.textContent = traduciendoDesde === "Español" ? "Mileista" : "Español";
+
+            // Si hay texto traducido, pasarlo al input y traducir automáticamente
+            if (textoOutput) {
+                input.value = textoOutput;
+                output.textContent = "";
+                traducir();
+            } else if (textoInput) {
+                traducir(); // Traducir de inmediato si había texto en input
+            }
+        }
+
+        function traducir() {
+            const texto = document.getElementById("input").value.trim();
+            if (!texto) return;
+
+            const resultado =
+                traduciendoDesde === "Español"
+                    ? traducirAEspanolAMileista(texto)
+                    : traducirDeMileistaAEspanol(texto);
+
+            document.getElementById("output").textContent = resultado;
+        }
+
+        function traducirAEspanolAMileista(texto) {
+            return texto
+                .toUpperCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .split(" ")
+                .map(palabra =>
+                    [...palabra]
+                        .map(letra => mileistaMap[letra] || "?")
+                        .join(", ")
+                )
+                .join(". ");
+        }
+
+        function traducirDeMileistaAEspanol(texto) {
+            return texto
+                .split(".")
+                .map(palabra =>
+                    palabra
+                        .trim()
+                        .split(",")
+                        .map(l => l.trim())
+                        .filter(Boolean)
+                        .map(l => reverseMap[l.toLowerCase()] || "")
+                        .join("")
+                )
+                .join(" ")
+                .trim();
+        }
+    </script>
+</body>
+
+</html>
